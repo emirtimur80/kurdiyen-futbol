@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101914">
+  <meta name="description" content="Kurdiyen Futbol. Odanı kur, arkadaşlarını çağır ve sahaya çık.">
+  <title>Kurdiyen Futbol</title>
+  <link rel="icon" href="/assets/icon/icon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar shell">
+      <button class="back outline" id="back" data-action="back" disabled>‹ <span>Geri</span></button>
+      <div class="brand"><img id="brand-icon" width="34" height="34" alt=""><span>KURDİYEN<span class="brand-accent"> FUTBOL</span></span></div>
+      <div class="connection"><i></i><span id="connection">Bağlanıyor</span></div>
+    </header>
+
+    <main>
+      <section class="shell home" data-screen="home">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1>KURDİYEN<br><em>FUTBOL</em></h1>
+            <p>Odanı kur, arkadaşlarını çağır ve sahaya çık.</p>
+            <div class="hero-actions">
+              <button class="primary" data-action="create"><span aria-hidden="true">＋</span> Oda oluştur</button>
+              <button class="outline" data-action="join">Odaya katıl</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <canvas id="hero-field" width="600" height="900"></canvas>
+          </div>
+        </div>
+        <div class="quick-controls" aria-label="Kontroller">
+          <div><span class="control-icon" aria-hidden="true">✥</span><p><strong>Hareket</strong><small>Joystick / WASD</small></p></div>
+          <div><span class="control-icon" aria-hidden="true">⇢</span><p><strong>Pas</strong><small>Pas düğmesi / E</small></p></div>
+          <div><span class="control-icon" aria-hidden="true">◉</span><p><strong>Şut</strong><small>Şut düğmesi / Boşluk</small></p></div>
+        </div>
+      </section>
+
+      <section class="shell inner" data-screen="create" hidden>
+        <form class="panel form-panel" id="create-form">
+          <h2>Oda oluştur</h2>
+          <label>Oyuncu adı<input name="name" maxlength="20" autocomplete="nickname" placeholder="Sahadaki adın"></label>
+          <div class="settings-grid">
+            <label>Oyuncu sınırı<input name="maxPlayers" type="number" min="2" max="8" value="4" required></label>
+            <label>Süre (sn)<input name="duration" type="number" min="30" max="600" value="90" required></label>
+            <label>Skor limiti<input name="scoreLimit" type="number" min="1" max="15" value="3" required></label>
+          </div>
+          <button class="primary wide">Odayı aç</button>
+        </form>
+      </section>
+
+      <section class="shell inner" data-screen="join" hidden>
+        <form class="panel form-panel" id="join-form">
+          <h2>Odaya katıl</h2>
+          <label>Oda kodu<input name="code" class="code-input" maxlength="5" pattern="[A-Za-z2-9]{5}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Örn. H7M4K" required></label>
+          <label>Oyuncu adı<input name="name" maxlength="20" autocomplete="nickname" placeholder="Sahadaki adın"></label>
+          <button class="primary wide">Katıl</button>
+        </form>
+      </section>
+
+      <section class="shell inner" data-screen="room" hidden>
+        <div class="room-layout">
+          <div class="panel room-main">
+            <div class="room-head"><div><h2>Oyun lobisi</h2><p id="players-count"></p></div><div class="code-tile"><small>ODA KODU</small><strong id="room-code"></strong></div></div>
+            <div class="teams">
+              <div class="team team-0">
+                <h3><i></i> Limon</h3>
+                <ul id="team-0"></ul>
+                <button data-action="team-0" class="outline wide">Limon’a katıl</button>
+              </div>
+              <div class="team team-1">
+                <h3><i></i> Mercan</h3>
+                <ul id="team-1"></ul>
+                <button data-action="team-1" class="outline wide">Mercan’a katıl</button>
+              </div>
+            </div>
+            <p id="lobby-status" class="status-copy" aria-live="polite"></p>
+            <button id="room-primary" data-action="room-primary" class="primary wide"></button>
+          </div>
+          <aside class="room-side">
+            <div class="panel side-panel">
+              <h3>Arkadaşlarını çağır</h3>
+              <label>Davet bağlantısı<input id="invite-url" readonly></label>
+              <button data-action="copy" class="outline wide" id="copy-label">Linki kopyala</button>
+            </div>
+            <form class="panel side-panel" id="settings-form">
+              <h3>Maç ayarları</h3>
+              <div class="settings-grid">
+                <label>Oyuncu<input name="maxPlayers" type="number" min="2" max="8" required></label>
+                <label>Süre (sn)<input name="duration" type="number" min="30" max="600" required></label>
+                <label>Gol<input name="scoreLimit" type="number" min="1" max="15" required></label>
+              </div>
+              <button id="save-settings" class="outline wide">Ayarları kaydet</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <section class="shell match" data-screen="match" hidden>
+        <div class="scoreboard" aria-label="Maç skoru">
+          <div class="score-side team-0"><span><i></i> Limon</span><b id="score-0">0</b></div>
+          <div class="match-time" id="match-time">01:30</div>
+          <div class="score-side team-1"><b id="score-1">0</b><span><i></i> Mercan</span></div>
+        </div>
+        <div class="arena">
+          <div class="pitch-wrap">
+            <canvas id="pitch" aria-label="Kurdiyen Futbol sahası"></canvas>
+            <div class="field-message" id="field-message" aria-live="polite" hidden></div>
+          </div>
+          <div class="stick-zone">
+            <div class="joystick" id="joystick" role="group" aria-label="Hareket joystick’i"><span aria-hidden="true">✥</span><div id="stick"></div></div>
+            <small class="keyboard">W A S D / Yön tuşları</small>
+          </div>
+          <div class="kick-zone">
+            <div><button class="kick pass" id="pass" aria-keyshortcuts="E">Pas</button><small class="keyboard">E</small></div>
+            <div><button class="kick shot" id="shot" aria-keyshortcuts="Space">Şut</button><small class="keyboard">Boşluk</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="shell inner" data-screen="result" hidden>
+        <div class="panel result-panel">
+          <h2>Maç sonu</h2>
+          <p id="winner"></p>
+          <div class="result-score">
+            <div class="team-0"><strong id="result-0">0</strong><span>Limon</span></div>
+            <span aria-hidden="true">–</span>
+            <div class="team-1"><strong id="result-1">0</strong><span>Mercan</span></div>
+          </div>
+          <button data-action="result-room" class="primary wide">Lobiye dön</button>
+        </div>
+      </section>
+    </main>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <dialog id="exit">
+      <h2>Maçtan çık?</h2>
+      <p>Oyuncun sahadan çekilecek. Lobiden maça yeniden katılabilirsin.</p>
+      <form method="dialog" class="hero-actions">
+        <button value="cancel" class="outline" autofocus>Maçta kal</button>
+        <button value="exit" class="primary">Lobiye dön</button>
+      </form>
+    </dialog>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "kurdiyen-futbol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobil öncelikli, sunucu yetkili çok oyunculu futbol",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "socket.io": "4.8.3"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.3"
+  }
+}
